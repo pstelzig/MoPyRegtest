@@ -35,7 +35,7 @@ This example is designed to work with OpenModelica installed to
 standard paths, in order to work out of the box. 
 
 It requires the omc binary to be in the PATH variable and that the Modelica standard 
-library version 4.0.0 is installed to {package_folder}. 
+library version 4.1.0 is installed to {package_folder}. 
 
 If this does not fit your requirements, just adapt the package_folder variable 
 in this file to your needs."""
@@ -59,7 +59,7 @@ class TestIntentionalFailure(unittest.TestCase):
         tester = mopyregtest.RegressionTest(package_folder=package_folder,
                                             model_in_package="Modelica.Blocks.Sources.Sine",
                                             result_folder=result_folder / "Modelica.Blocks.Sources.Sine",
-                                            modelica_version="4.0.0",
+                                            modelica_version="4.1.0",
                                             dependencies=None)
 
         # Comparing results with default metric
@@ -81,7 +81,7 @@ class TestIntentionalFailure(unittest.TestCase):
         tester = mopyregtest.RegressionTest(package_folder=package_folder,
                                             model_in_package="Modelica.Blocks.Sources.Sine",
                                             result_folder=result_folder / "Modelica.Blocks.Sources.Sine",
-                                            modelica_version="4.0.0",
+                                            modelica_version="4.1.0",
                                             dependencies=None)
 
         # Comparing results with default metric

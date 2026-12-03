@@ -16,6 +16,6 @@ equation
   connect(add.y, y) annotation(
     Line(points = {{42, 0}, {110, 0}}, color = {0, 0, 127}));
   annotation(
-    uses(Modelica(version = "4.0.0")),
+    uses(Modelica(version = "4.1.0")),
     experiment(StartTime = 0, StopTime = 1, Tolerance = 1e-06, Interval = 0.02));
 end SineNoisy;

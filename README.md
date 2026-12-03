@@ -4,7 +4,6 @@
 [![Unit tests](https://github.com/pstelzig/mopyregtest/actions/workflows/job-unit-tests.yml/badge.svg?branch=master)](https://github.com/pstelzig/MoPyRegtest/actions/workflows/job-unit-tests.yml)
 [![Examples](https://github.com/pstelzig/mopyregtest/actions/workflows/job-examples.yml/badge.svg?branch=master)](https://github.com/pstelzig/MoPyRegtest/actions/workflows/job-examples.yml)
 [![Example usage in other repo](https://github.com/pstelzig/mopyregtest/actions/workflows/job-example-for-other-repo.yml/badge.svg?branch=master)](https://github.com/pstelzig/MoPyRegtest/actions/workflows/job-example-for-other-repo.yml)
-[![Publish to PyPI](https://github.com/pstelzig/mopyregtest/actions/workflows/pythonpublish.yml/badge.svg)](https://pypi.org/project/MoPyRegtest/)
 
 A lightweight, CI-friendly regression testing framework for [Modelica](https://www.modelica.org/) models, 
 wrapped in Python's [`unittest`](https://docs.python.org/3/library/unittest.html) module. 
@@ -45,10 +44,10 @@ Verify the CLI: `mopyregtest --help`
 import mopyregtest
 
 tester = mopyregtest.RegressionTest(
-    package_folder="~/.openmodelica/libraries/Modelica 4.0.0+maint.om",
+    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+main.om",
     model_in_package="Modelica.Electrical.Analog.Examples.HeatingRectifier",
     result_folder="./results",
-    modelica_version="4.0.0")
+    modelica_version="4.1.0")
 
 tester.compare_result(reference_result="references/HeatingRectifier_res.csv", tol=1e-3)
 ```
@@ -57,7 +56,7 @@ tester.compare_result(reference_result="references/HeatingRectifier_res.csv", to
 
 ```python
 tester = mopyregtest.RegressionTest(
-    package_folder="~/.openmodelica/libraries/Modelica 4.0.0+maint.om",
+    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+main.om",
     model_in_package="Modelica.Blocks.Examples.Filter",
     result_folder="./results")
 
@@ -68,11 +67,11 @@ tester.check_success()
 
 ```bash
 # Regression tests
-mopyregtest generate ./gen_tests MyTest ~/".openmodelica/libraries/Modelica 4.0.0+maint.om/" \
+mopyregtest generate ./gen_tests MyTest ~/".openmodelica/libraries/Modelica 4.1.0+main.om/" \
     Modelica.Blocks.Sources.Sine,Modelica.Blocks.Sources.Step
 
 # Success-only tests
-mopyregtest generate --mode=success ./gen_tests MySimTest ~/".openmodelica/libraries/Modelica 4.0.0+maint.om/" \
+mopyregtest generate --mode=success ./gen_tests MySimTest ~/".openmodelica/libraries/Modelica 4.1.0+main.om/" \
     Modelica.Blocks.Examples.Filter
 ```
 

@@ -43,7 +43,7 @@ class RegressionTest:
             RegressionTest will search the PATH variable for omc and will execute the tests if found.
         modelica_version : str
             Version of the Modelica standard library to be loaded before the test is executed.
-            Default is "default", other meaningful values can be "3.2.3" or "4.0.0".
+            Default is "default", other meaningful values can be "3.2.3" or "4.1.0".
         dependencies : None or List[str]
             Optional list of strings with names of packages that the package to be tested depends on.
             Each dependency must point to the .mo file that defines the dependency. E.g. if the

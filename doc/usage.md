@@ -24,7 +24,7 @@ class TestMyModels(unittest.TestCase):
             package_folder="~/.openmodelica/libraries/Modelica 4.1.0+main.om",
             model_in_package="Modelica.Electrical.Analog.Examples.HeatingRectifier",
             result_folder="./results",
-            modelica_version="4.0.0")
+            modelica_version="4.1.0")
 
         # Regression mode: compare against reference
         tester.compare_result(
@@ -55,7 +55,7 @@ if __name__ == '__main__':
 | `package_folder` | Path to the Modelica package (directory containing `package.mo`) |
 | `model_in_package` | Fully qualified Modelica model name |
 | `result_folder` | Directory for simulation output (created automatically) |
-| `modelica_version` | Modelica STL version (`"default"`, `"3.2.3"`, `"4.0.0"`, ...) |
+| `modelica_version` | Modelica STL version (`"default"`, `"3.2.3"`, `"4.1.0"`, ...) |
 | `dependencies` | Optional list of paths to dependent `.mo` files |
 
 ### `compare_result()` parameters
