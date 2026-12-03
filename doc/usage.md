@@ -9,9 +9,11 @@ MoPyRegtest supports two testing modes:
 | **Regression** (default) | `compare_result()` | Compare simulation output against a reference CSV |
 | **Success-only** | `check_success()` | Verify that a model compiles, builds, and simulates without error |
 
+MoPyRegtest allows you to define unit tests in code, or have them auto-generate for you. It also supports comparison of Modelica CSV result files directly.
+
 ## Manual test definition
 
-A test is a Python `unittest.TestCase` that uses `mopyregtest.RegressionTest`:
+A test is an implementation of Python's builtin `unittest.TestCase` that uses `mopyregtest.RegressionTest` inside:
 
 ```python
 import unittest
@@ -72,28 +74,29 @@ if __name__ == '__main__':
 
 ## Automatic test generation
 
-Generate `unittest` test files for multiple models at once.
+The automatic test case generation simply automates what you otherwise would define by hand in code, and outputs the generated tests in code. 
 
 ### From the command line
 
 ```bash
 # Regression tests (default)
-mopyregtest generate ./gen_tests MyTest <package_folder> Model1,Model2,Model3
+mopyregtest generate path/to/gentest/output/folder YourFavRegTestName <package_folder> Model1,Model2,Model3
 
 # With options
-mopyregtest generate --metric=Lp_dist --tol=1e-5 ./gen_tests MyTest <package_folder> Model1,Model2
+mopyregtest generate --metric=Lp_dist --tol=1e-5 path/to/gentest/output/folder YourFavRegTestName <package_folder> Model1,Model2
 
 # Success-only tests
-mopyregtest generate --mode=success ./gen_tests MySuccessTest <package_folder> Model1,Model2
+mopyregtest generate --mode=success path/to/gentest/output/folder YourFavSuccessTestName <package_folder> Model1,Model2
 
 # Supply existing references
 mopyregtest generate --references Model1:/path/to/ref1.csv,Model2:/path/to/ref2.csv \
-    ./gen_tests MyTest <package_folder> Model1,Model2
+    path/to/output/folder YourFavRegTestName <package_folder> Model1,Model2
 ```
 
 Run `mopyregtest generate --help` for the full option list.
 
 ### From a Python script
+If you want to generate tests automatically from code, e.g. during an AI assisted automated model generation, you can do this as well. The command line above uses the same `mopyregtest.Generator` class internally.
 
 ```python
 import mopyregtest
@@ -128,9 +131,9 @@ gen.generate_tests(test_folder="./gen_tests", test_name="MySimTest", test_result
 | `unify_timestamps` | `True` | Align timestamps before comparison |
 | `fill_in_method` | `"ffill"` | Fill-in method for missing data |
 
-## CSV comparison (CLI)
+## CSV comparison from the command line
 
-Compare two CSV result files directly without running a simulation:
+Compare two CSV result files directly from the command line without running a simulation like this: 
 
 ```bash
 mopyregtest compare --metric=Lp_dist --tol=0.015 --validated-cols=y \
@@ -139,16 +142,20 @@ mopyregtest compare --metric=Lp_dist --tol=0.015 --validated-cols=y \
 
 ## Metrics
 
+One of the peculiar features of MoPyRegtest is that it allows users employ individual metrics to compare actual simulation results to reference results. There are builtin metrics as well as the option to define own problem-specific metrics in code yourself. 
+
+One can define metrics that compare results pointwise in time, or emply integral-like metrics that compute distances of time-dependent functions.
+
 All metrics operate on Nx2 arrays of `[time, value]` pairs.
 
 ### Scalar metrics (return a single distance value)
 
 | Metric | Description |
 |--------|-------------|
-| `norm_infty_dist(f1, f2)` | $\|f_1 - f_2\|_\infty$ — **default** |
-| `norm_p_dist(f1, f2, p=2)` | $\|f_1 - f_2\|_p$ |
-| `Lp_dist(f1, f2, p=2)` | Lp functional norm of difference (piecewise constant approximation) |
-| `Linfty_dist(f1, f2)` | $L^\infty$ functional norm of difference |
+| `norm_infty_dist(f1, f2)` | $\|\|f_1 - f_2\|\|_\infty$ in $\mathbb{R}^N$ — **default** |
+| `norm_p_dist(f1, f2, p=2)` | $\|\|f_1 - f_2\|\|_p$ in $\mathbb{R}^N$ |
+| `Lp_dist(f1, f2, p=2)` | $\|\|f_1(\cdot) - f_2(\cdot)\|\|_{\mathrm{L}^p}$ functional norm of difference (piecewise constant approximation) |
+| `Linfty_dist(f1, f2)` | $\|\|f_1(\cdot) - f_2(\cdot)\|\|_{\mathrm{L}^\infty}$ functional norm of difference |
 
 ### Pointwise metrics (return an Nx2 timeseries of deviations)
 
@@ -163,7 +170,7 @@ All metrics operate on Nx2 arrays of `[time, value]` pairs.
 |--------|-------------|
 | `FunnelDist(atolx, atoly, ltolx, ltoly, rtolx, rtoly)` | Funnel comparison using [pyfunnel](https://github.com/lbl-srg/funnel) |
 
-`FunnelDist` builds a tolerance funnel around the reference data and reports test points outside the funnel as errors. It supports absolute, local-relative, and range-relative tolerances in both x and y directions.
+`FunnelDist` uses the notion of a tolerance funnel around the reference data and reports test points outside the funnel as errors. It is based on the [pyfunnel](https://github.com/lbl-srg/funnel) project which is used in the [Regression Test Functionality](https://simulationresearch.lbl.gov/modelica/buildingspy/development.html#module-buildingspy.development.regressiontest) of the [BuildingsPy library](https://simulationresearch.lbl.gov/modelica/buildingspy/). The pyfunnel supports absolute, local-relative, and range-relative tolerances in both x and y directions.
 
 Install with: `python3 -m pip install mopyregtest[funnel]`
 
@@ -194,6 +201,8 @@ From the CLI:
 ```bash
 mopyregtest compare --metric=funnel_dist --atoly=1e-3 --validated-cols=y reference.csv actual.csv
 ```
+
+**Note:** In the future MoPyRegtest might provide its own Python-native funnel-style metric implementation. 
 
 ### Custom metrics
 
