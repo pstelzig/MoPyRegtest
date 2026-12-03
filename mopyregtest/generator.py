@@ -121,14 +121,16 @@ if __name__ == '__main__':
         metric : function or str
             Metric to be used in result comparison. Important: If the metric is given as a funtion, one must use one
             of the predefined metrics, i.e. mopyregtest.metrics.norm_p_dist, mopyregtest.metrics.norm_infty_dist,
-            mopyregtest.metrics.Lp_dist, mopyregtest.metrics.Linfty_dist, or mopyregtest.metrics.abs_dist_ptwise.
+            mopyregtest.metrics.Lp_dist, mopyregtest.metrics.Linfty_dist, mopyregtest.metrics.abs_dist_ptwise,
+            or mopyregtest.metrics.funnel.
 
             If a user-defined metric shall be used, the code must be passed as a string!
-        tol : float
-            Tolerance to be used in all regression tests.
+        tol : float or tuple[float, float]
+            Tolerance to be used in all regression tests. Only with metrics.funnel this may be a tuple (xtol, ytol)
+            of tolerances in temporal and in value direction. Otherwise it must be a float.
         unify_timestamps : bool
             Boolean controlling whether the timestamp unification shall be called in the RegressionTest.compare_result
-            before evaluating the metric. Default=True.
+            before evaluating the metric. Default=True. Must be False if metrics.funnel is used.
 
             If set to False, then the function passed in the argument "metric" will be evaluated for matching columns
             of reference and actual result. In this case the definition of the metric has to
@@ -154,12 +156,22 @@ if __name__ == '__main__':
         if (callable(metric) and
                 metric in [metrics.norm_p_dist, metrics.norm_infty_dist,
                            metrics.Lp_dist, metrics.Linfty_dist,
-                           metrics.abs_dist_ptwise]):
+                           metrics.abs_dist_ptwise, metrics.funnel]):
             self.metric = f"mopyregtest.metrics.{metric.__name__}"
         elif type(metric) == str:
             self.metric = metric
         else:
             raise ValueError("metric argument not recognized")
+
+        is_funnel = self.metric == "mopyregtest.metrics.funnel"
+        if isinstance(tol, tuple) and not is_funnel:
+            raise ValueError("A tuple valued tol may only be used in conjunction with metrics.funnel. "
+                             "Use a nonnegative scalar value instead.")
+
+        if unify_timestamps and is_funnel:
+            raise ValueError("metrics.funnel shall not be used together with unify_timestamps. "
+                             "Pass unify_timestamps=False.")
+
         self.tol = tol
         self.unify_timestamps = unify_timestamps
         self.fill_in_method = fill_in_method

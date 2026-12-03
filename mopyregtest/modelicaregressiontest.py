@@ -299,6 +299,13 @@ class RegressionTest:
                              f"reference {reference_result} and simulation result {simulation_result}")
 
         failed_cols = {}
+        if isinstance(tol, tuple):
+            xtol = tol[0]
+            ytol = tol[1]
+        else:
+            xtol = tol
+            ytol = tol
+
         for c in validated_cols:
             print("Comparing column \"{}\"".format(c))
 
@@ -306,16 +313,22 @@ class RegressionTest:
                 delta = metric(ref_data[["time", c]].values, sim_data[["time", c]].values)
             else:
                 if isinstance(tol, tuple) and len(tol) >= 2:
-                    delta = metrics.funnel(ref_data[["time", c]].values, sim_data[["time", c]].values, xtol=tol[0], ytol=tol[1], fill_in_method=fill_in_method)
+                    delta = metrics.funnel(ref_data[["time", c]].values, sim_data[["time", c]].values, xtol=xtol, ytol=ytol, fill_in_method=fill_in_method)
                 else:
-                    delta = metrics.funnel(ref_data[["time", c]].values, sim_data[["time", c]].values, xtol=tol, ytol=tol, fill_in_method=fill_in_method)
+                    delta = metrics.funnel(ref_data[["time", c]].values, sim_data[["time", c]].values, xtol=xtol, ytol=ytol, fill_in_method=fill_in_method)
 
             if isinstance(delta, np.ndarray):
-                if np.any(delta[:, 1] >= tol):
-                    delta_gt_tol = np.where(delta >= tol, delta, 0.0)
+                # For pointwise metrics we compare against deviations in y-direction >= ytol
+                if metric != metrics.funnel and np.any(delta[:, 1] >= ytol):
+                    delta_gt_tol = np.where(delta >= ytol, delta, 0.0)
+                    failed_cols[c] = pd.DataFrame(data=delta_gt_tol, columns=["time", "delta"])
+
+                # For metrics.funnel we check where we reach beyond 2e-5*ytol, i.e. 1e-5 times the funnel's y-width of 2*ytol. This is for numerical stability
+                if metric == metrics.funnel and np.any(delta[:, 1] > 2e-5*ytol):
+                    delta_gt_tol = np.where(delta > 2e-5*ytol, delta, 0.0)
                     failed_cols[c] = pd.DataFrame(data=delta_gt_tol, columns=["time", "delta"])
             else:
-                if np.abs(delta) >= tol:
+                if np.abs(delta) >= ytol:
                     failed_cols[c] = delta
 
         if failed_cols:
@@ -325,7 +338,7 @@ class RegressionTest:
 
             raise AssertionError(
                 f"Values of results {simulation_result} and {reference_result} are different in columns "
-                f"{list(failed_cols.keys())} by more than {tol}. ")
+                f"{list(failed_cols.keys())}. ")
 
         return
 
@@ -418,7 +431,7 @@ class RegressionTest:
             (from validated_cols) of reference and actual result. In this case the definition of the metric has to
             ensure that computations are meaningful, e.g. for non-matching dimensions or different timestamps.
 
-            Note: fill_in_method must be False if used with metric=metrics.funnel. Otherwise an exception will be raised.
+            Note: unify_timestamps must be False if used with metric=metrics.funnel. Otherwise an exception will be raised.
         fill_in_method : str
             Defines the method used to fill in data when calling RegressionTest._unify_timestamps and if results have
             different timestamps and cannot be compared pointwise.
