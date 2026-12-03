@@ -177,7 +177,7 @@ def funnel(f1, f2, xtol: float, ytol: float, fill_in_method="ffill"):
             elif fill_in_method == "bfill":
                 y1_fill = y1[min(np.searchsorted(t1, t2[j], side="left"), len(t1) - 1)]
             elif fill_in_method == "interpolate":
-                y1_fill = np.interp(t2, t1, y1)
+                y1_fill = np.interp(t2[j], t1, y1)
             else:
                  raise ValueError("Unknown filling method for NaN values")
 
