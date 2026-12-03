@@ -126,20 +126,24 @@ def abs_dist_ptwise(f1, f2):
 def funnel(f1, f2, xtol: float, ytol: float, fill_in_method="ffill"):
     """
     Builds funnel around f1's data points (t1_0,f1_0), (t1_1,f1_1),... Those are rectangles
-    around each of the datapoints. 
+    around each of the datapoints, and extend in y-direction over [f1_i-ytol, f1_i+ytol] and
+    in time direction over [t1_i-xtol, t1_i+xtol]
+
     It returns the distances w.r.t. this funnel at the time values of f2.
     
     Then for f2's datapoints (t2_0,f2_0), (t2_1,f2_1),..., it is checked if they fall into 
     those rectangles. 
     
-    If (t2_i, f2_i) falls into a rectangle of f1 centered at (t1_j, f1_j), 
-    then the distance at t2_i is 0 if |f2_i - f1_j| < ytol, otherwise |f2_i - f1_j| - ytol.
+    If (t2_j, f2_j) falls into a rectangle of f1 centered at (t1_i, f1_i), 
+    then the distance at t2_j is 0 if |f2_j - f1_i| <= ytol, otherwise |f2_j - f1_i| - ytol.
     If it falls into multiple rectangles, then the acceptable range is from the lowest 
     boundary of any of the rectangles up to the highest bound from all those rectangles.
 
-    If (t2_i, f2_i) does not fall into a rectangle of f1, then f1 is interpolated according
-    to fill_in_method to have a value at t2_i, and then the returned value is 
-    0 if |f2_i - f1_j| < ytol, otherwise |f2_i - f1_j| - ytol
+    If (t2_j, f2_j) does not fall into a rectangle of f1, then f1 is interpolated according
+    to fill_in_method to have a value at t2_j, and then the returned value is 
+    0 if |f2_j - f1_i| <= ytol, otherwise |f2_j - f1_i| - ytol. 
+
+    fill_in_method can be ffill, bfill, interpolate. 
     """
     _check_piecewise_func(f1)
     _check_piecewise_func(f2)
@@ -156,37 +160,37 @@ def funnel(f1, f2, xtol: float, ytol: float, fill_in_method="ffill"):
     t2 = f2[:, 0]
     y2 = f2[:, 1]
 
-    # Dict mapping the data index f2idx of f2 to the indexes f1idx in f1 into whose rectangles t2 = f2[f2idx,0] fall
-    hit_rectangles = {j: [i for i in range(0, N1) if abs(t1[i] - t2[j]) <= xtol/2]  for j in range(0, N2)}
+    # Dict mapping the data index j of f2 to the indexes i in f1 into whose rectangles t2[j] falls
+    hit_rectangles = {j: [i for i in range(0, N1) if abs(t1[i] - t2[j]) <= xtol]  for j in range(0, N2)}
 
     for j in range(0, N2):
         if hit_rectangles[j]:
             # Timepoint of f2 falls into at least one rectangle around a f1 datapoint
-            lower_bound = min([f1[i, 1] - ytol/2 for i in hit_rectangles[j]])
-            upper_bound = max([f1[i, 1] + ytol/2 for i in hit_rectangles[j]])
+            lower_bound = min([f1[i, 1] - ytol for i in hit_rectangles[j]])
+            upper_bound = max([f1[i, 1] + ytol for i in hit_rectangles[j]])
         else:
             # We assume f1 to be interpolated according to fill_in_method
             dist[j,0] = t2[j]
 
             if fill_in_method == "ffill":
-                y1_fill = y1[max(np.searchsorted(t1, t2, side="right") - 1, 0)]
+                y1_fill = y1[max(np.searchsorted(t1, t2[j], side="right") - 1, 0)]
             elif fill_in_method == "bfill":
-                y1_fill = y1[min(np.searchsorted(t1, t2, side="left"), len(t1) - 1)]
+                y1_fill = y1[min(np.searchsorted(t1, t2[j], side="left"), len(t1) - 1)]
             elif fill_in_method == "interpolate":
                 y1_fill = np.interp(t2, t1, y1)
             else:
                  raise ValueError("Unknown filling method for NaN values")
 
-            lower_bound = y1_fill - ytol/2
-            upper_bound = y1_fill + ytol/2
+            lower_bound = y1_fill - ytol
+            upper_bound = y1_fill + ytol
 
         dist[j,0] = t2[j]
 
         if y2[j] < lower_bound:
             dist[j,1] = lower_bound - y2[j]
         elif y2[j] > upper_bound:
-            dist[j,1] = y2[j,1] - upper_bound
+            dist[j,1] = y2[j] - upper_bound
         else:
-            dist[j,1] = 0            
+            dist[j,1] = 0        
 
     return dist
