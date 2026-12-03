@@ -21,7 +21,7 @@ class TestMyModels(unittest.TestCase):
 
     def test_heating_rectifier(self):
         tester = mopyregtest.RegressionTest(
-            package_folder="~/.openmodelica/libraries/Modelica 4.0.0+maint.om",
+            package_folder="~/.openmodelica/libraries/Modelica 4.1.0+main.om",
             model_in_package="Modelica.Electrical.Analog.Examples.HeatingRectifier",
             result_folder="./results",
             modelica_version="4.0.0")
@@ -35,7 +35,7 @@ class TestMyModels(unittest.TestCase):
 
     def test_filter_simulates(self):
         tester = mopyregtest.RegressionTest(
-            package_folder="~/.openmodelica/libraries/Modelica 4.0.0+maint.om",
+            package_folder="~/.openmodelica/libraries/Modelica 4.1.0+main.om",
             model_in_package="Modelica.Blocks.Examples.Filter",
             result_folder="./results")
 
@@ -100,7 +100,7 @@ import mopyregtest
 
 # Regression tests
 gen = mopyregtest.Generator(
-    package_folder="~/.openmodelica/libraries/Modelica 4.0.0+maint.om",
+    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+main.om",
     models_in_package=["Modelica.Blocks.Sources.Sine", "Modelica.Blocks.Sources.Step"],
     metric=mopyregtest.metrics.abs_dist_ptwise,
     tol=0.12)
@@ -108,7 +108,7 @@ gen.generate_tests(test_folder="./gen_tests", test_name="MyTest", test_results_f
 
 # Success-only tests
 gen = mopyregtest.Generator(
-    package_folder="~/.openmodelica/libraries/Modelica 4.0.0+maint.om",
+    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+main.om",
     models_in_package=["Modelica.Blocks.Examples.Filter"],
     mode="success")
 gen.generate_tests(test_folder="./gen_tests", test_name="MySimTest", test_results_folder="./results")

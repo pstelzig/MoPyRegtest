@@ -13,7 +13,7 @@ jobs:
           pip install numpy pandas
       - name: Install Modelica STL 4.0.0
         run: |
-          echo "installPackage(Modelica, \"4.0.0+maint.om\", exactMatch=true);" > installModelicaStl.mos && omc installModelicaStl.mos
+          echo "installPackage(Modelica, \"4.1.0+main.om\", exactMatch=true);" > installModelicaStl.mos && omc installModelicaStl.mos
       - name: Install MoPyRegtest with current code
         run: |
           pip3 install --user .
@@ -27,7 +27,7 @@ jobs:
           /github/home/.local/bin/mopyregtest generate \
             --metric=Lp_dist --tol=1.25e-5 \
             ./gen_tests BlocksLpDist_from_cli \
-            ~/".openmodelica/libraries/Modelica 4.0.0+maint.om/" \
+            ~/".openmodelica/libraries/Modelica 4.1.0+main.om/" \
             Modelica.Blocks.Sources.Sine,Modelica.Blocks.Sources.ExpSine,Modelica.Blocks.Sources.Step
           cd gen_tests
           python3 test_blockslpdist_from_cli.py
@@ -53,7 +53,7 @@ jobs:
           /github/home/.local/bin/mopyregtest generate \
             --mode=success \
             ./gen_tests BlocksSuccessCheck_from_cli \
-            ~/".openmodelica/libraries/Modelica 4.0.0+maint.om/" \
+            ~/".openmodelica/libraries/Modelica 4.1.0+main.om/" \
             Modelica.Blocks.Examples.Filter
           cd gen_tests
           python3 test_blockssuccesscheck_from_cli.py

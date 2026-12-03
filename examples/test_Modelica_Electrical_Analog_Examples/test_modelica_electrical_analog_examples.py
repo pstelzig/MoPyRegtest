@@ -25,9 +25,9 @@ import functools
 
 # Path to Modelica library or model to be tested. Here Modelica.Electrial
 if platform.system() == 'Windows':
-    package_folder = pathlib.Path.home() / "AppData/Roaming/.openmodelica/libraries/Modelica 4.0.0+maint.om"
+    package_folder = pathlib.Path.home() / "AppData/Roaming/.openmodelica/libraries/Modelica 4.1.0+main.om"
 else:
-    package_folder = pathlib.Path.home() / ".openmodelica/libraries/Modelica 4.0.0+maint.om/Electrical"
+    package_folder = pathlib.Path.home() / ".openmodelica/libraries/Modelica 4.1.0+main.om/Electrical"
 
 if not package_folder.exists():
     error_msg = f"""[ERROR] Path \"{package_folder}\" not found. Aborting.
