@@ -1,6 +1,8 @@
 import unittest
 import pathlib
 import os
+import tempfile
+import pandas as pd
 import mopyregtest
 
 this_folder = pathlib.Path(__file__).absolute().parent
@@ -100,6 +102,56 @@ class TestCompareResults(unittest.TestCase):
         self.assertTrue(compare_file_path.exists())
 
         return
+
+    def _write_step_csvs(self, folder, sim_y_at_edge):
+        ref = pd.DataFrame({"time": [0.0, 1.0, 2.0, 3.0], "y": [0.0, 0.0, 1.0, 1.0]})
+        sim = pd.DataFrame({"time": [0.0, 1.5, 3.0], "y": [0.0, sim_y_at_edge, 1.0]})
+
+        ref_path = pathlib.Path(folder) / "ref.csv"
+        sim_path = pathlib.Path(folder) / "sim.csv"
+        ref.to_csv(ref_path, index=False)
+        sim.to_csv(sim_path, index=False)
+
+        return ref_path, sim_path
+
+    def test_funnel(self):
+        """
+        Validate compare_csv_files with metrics.funnel for results with different timestamps: Passes if the actual
+        result stays inside the funnel, fails if it leaves it.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            # Sim has its edge at t=1.5, i.e. within xtol=0.5 of both reference datapoints t=1 and t=2
+            ref_path, sim_path = self._write_step_csvs(tmp, sim_y_at_edge=1.0)
+            mopyregtest.RegressionTest.compare_csv_files(ref_path, sim_path, tol=(0.5, 0.01),
+                                                         metric=mopyregtest.metrics.funnel,
+                                                         unify_timestamps=False, write_comparison=False)
+
+            # A scalar tol is used as both xtol and ytol
+            mopyregtest.RegressionTest.compare_csv_files(ref_path, sim_path, tol=0.5,
+                                                         metric=mopyregtest.metrics.funnel,
+                                                         unify_timestamps=False, write_comparison=False)
+
+            # Value 2.0 is outside the funnel [-0.01, 1.01] around the reference
+            ref_path, sim_path = self._write_step_csvs(tmp, sim_y_at_edge=2.0)
+            self.assertRaises(AssertionError, mopyregtest.RegressionTest.compare_csv_files,
+                              reference_result=ref_path, simulation_result=sim_path, tol=(0.5, 0.01),
+                              metric=mopyregtest.metrics.funnel, unify_timestamps=False, write_comparison=False)
+
+    def test_funnel_invalid_arguments(self):
+        """
+        Validate that metrics.funnel cannot be combined with unify_timestamps and that a tuple valued tol is
+        only accepted together with metrics.funnel.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            ref_path, sim_path = self._write_step_csvs(tmp, sim_y_at_edge=1.0)
+
+            self.assertRaises(ValueError, mopyregtest.RegressionTest.compare_csv_files,
+                              reference_result=ref_path, simulation_result=sim_path, tol=(0.5, 0.01),
+                              metric=mopyregtest.metrics.funnel, unify_timestamps=True)
+
+            self.assertRaises(ValueError, mopyregtest.RegressionTest.compare_csv_files,
+                              reference_result=ref_path, simulation_result=sim_path, tol=(0.5, 0.01),
+                              metric=mopyregtest.metrics.norm_infty_dist)
 
 
 if __name__ == '__main__':
