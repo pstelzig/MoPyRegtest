@@ -25,9 +25,9 @@ import functools
 
 # Path to Modelica library or model to be tested. Here Modelica.Electrial
 if platform.system() == 'Windows':
-    package_folder = pathlib.Path.home() / "AppData/Roaming/.openmodelica/libraries/Modelica 4.0.0+maint.om"
+    package_folder = pathlib.Path.home() / "AppData/Roaming/.openmodelica/libraries/Modelica 4.1.0+maint.om"
 else:
-    package_folder = pathlib.Path.home() / ".openmodelica/libraries/Modelica 4.0.0+maint.om/Electrical"
+    package_folder = pathlib.Path.home() / ".openmodelica/libraries/Modelica 4.1.0+maint.om/Electrical"
 
 if not package_folder.exists():
     error_msg = f"""[ERROR] Path \"{package_folder}\" not found. Aborting.
@@ -36,7 +36,7 @@ This example is designed to work with OpenModelica installed to
 standard paths, in order to work out of the box. 
 
 It requires the omc binary to be in the PATH variable and that the Modelica standard 
-library version 4.0.0 is installed to {package_folder}. 
+library version 4.1.0 is installed to {package_folder}. 
 
 If this does not fit your requirements, just adapt the package_folder variable 
 in this file to your needs."""
@@ -59,7 +59,7 @@ class TestElectricalAnalogExamples(unittest.TestCase):
         tester = mopyregtest.RegressionTest(package_folder=package_folder,
                                             model_in_package="Modelica.Electrical.Analog.Examples.HeatingRectifier",
                                             result_folder=result_folder / "Modelica.Electrical.Analog.Examples.HeatingRectifier",
-                                            modelica_version="4.0.0",
+                                            modelica_version="4.1.0",
                                             dependencies=None)
         tester.compare_result(reference_result=str(reference_folder / "Modelica.Electrical.Analog.Examples.HeatingRectifier_res.csv"), tol=1e-3)
 
@@ -73,7 +73,7 @@ class TestElectricalAnalogExamples(unittest.TestCase):
         tester = mopyregtest.RegressionTest(package_folder=package_folder,
                                             model_in_package="Modelica.Electrical.Analog.Examples.CharacteristicIdealDiodes",
                                             result_folder=result_folder / "Modelica.Electrical.Analog.Examples.CharacteristicIdealDiodes",
-                                            modelica_version="4.0.0",
+                                            modelica_version="4.1.0",
                                             dependencies=None)
 
         # Comparing results by computing :math:`\| \|_1` vector norm distance of result values
@@ -90,7 +90,7 @@ class TestElectricalAnalogExamples(unittest.TestCase):
         tester = mopyregtest.RegressionTest(package_folder=package_folder,
                                             model_in_package="Modelica.Electrical.Analog.Examples.CharacteristicIdealDiodes",
                                             result_folder=result_folder / "Modelica.Electrical.Analog.Examples.CharacteristicIdealDiodes",
-                                            modelica_version="4.0.0",
+                                            modelica_version="4.1.0",
                                             dependencies=None)
 
         # Comparing results by computing the L^2([T_min,T_max])-norm of the result difference (as piecewise constant functions over [T_min,T_max])

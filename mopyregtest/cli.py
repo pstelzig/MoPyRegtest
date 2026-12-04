@@ -24,8 +24,24 @@ def metric_str_to_func(m: str):
         return metrics.Linfty_dist
     elif m == "abs_dist_ptwise":
         return metrics.abs_dist_ptwise
+    elif m == "funnel":
+        return metrics.funnel
     else:
         raise ValueError("Invalid value for metric")
+
+
+def parse_tol(tol: str, metric):
+    """Parses --tol into a float, or into a (xtol, ytol) tuple if given as 'xtol,ytol' (only valid for metrics.funnel)."""
+    values = [float(v) for v in str(tol).split(",")]
+
+    if len(values) == 1:
+        return values[0]
+
+    if metric != metrics.funnel or len(values) != 2:
+        raise ValueError(f"Invalid tol '{tol}'. A pair 'xtol,ytol' is only allowed with the funnel metric, "
+                         "otherwise tol must be a single float.")
+
+    return tuple(values)
 
 
 def generate(args):
@@ -55,8 +71,11 @@ def generate(args):
     if args.metric is not None:
         metric = metric_str_to_func(args.metric)
 
+    tol = parse_tol(args.tol, metric)
+    unify_timestamps = (metric != metrics.funnel)
+
     gen = Generator(package_folder=package_folder, models_in_package=models_in_package,
-                    mode=mode, metric=metric, tol=args.tol)
+                    mode=mode, metric=metric, tol=tol, unify_timestamps=unify_timestamps)
     gen.generate_tests(test_folder, test_name, result_folder, references)
 
     return
@@ -75,8 +94,12 @@ def compare(args):
     if args.metric is not None:
         metric = metric_str_to_func(args.metric)
 
+    tol = parse_tol(args.tol, metric)
+    unify_timestamps = (metric != metrics.funnel)
+
     RegressionTest.compare_csv_files(ref_result, act_result,
-                                     args.tol, validated_cols, metric, True, args.fill_in_method)
+                                        tol, validated_cols, metric, unify_timestamps, args.fill_in_method)
+
 
     return
 
@@ -111,11 +134,13 @@ def parse_args(cmd_args):
                                  help="Metric to be used. Choose here from predefined values. "
                                       "For user-defined metrics please consider creating the tests with a dedicated script. "
                                       "If omitted, the default is norm_infty_dist",
-                                 choices=["norm_p_dist", "norm_infty_dist", "Lp_dist", "Linfty_dist", "abs_dist_ptwise"],
+                                 choices=["norm_p_dist", "norm_infty_dist", "Lp_dist", "Linfty_dist", "abs_dist_ptwise", "funnel"],
                                  default="norm_infty_dist")
-    generate_parser.add_argument("--tol", type=float,
-                                 help="Absolute tolerance up to which deviation in the comparison metric is accepted",
-                                 default=1e-7)
+    generate_parser.add_argument("--tol", type=str,
+                                 help="Absolute tolerance up to which deviation in the comparison metric is accepted. "
+                                      "If used with the funnel metric, this can be a pair '<xtol>,<ytol>', one for the allowed "
+                                      "tolerance in temporal direction, one for the allowed tolerance in value direction.",
+                                 default="1e-7")
     generate_parser.add_argument("--references", type=str,
                                  help="Comma separated list like <model name1>:</path/to/ref1.csv>,<model name2>:</path/to/ref2.csv>. "
                                       "Missing references for models here will be generated.")
@@ -130,14 +155,16 @@ def parse_args(cmd_args):
     compare_parser.add_argument("--metric", type=str,
                                 help="Metric to be used. Choose here from predefined values. "
                                      "For user-defined metrics please consider creating the tests with a dedicated script.",
-                                choices=["norm_p_dist", "norm_infty_dist", "Lp_dist", "Linfty_dist", "abs_dist_ptwise"],
+                                choices=["norm_p_dist", "norm_infty_dist", "Lp_dist", "Linfty_dist", "abs_dist_ptwise", "funnel"],
                                 default="norm_infty_dist")
     compare_parser.add_argument("--validated-cols", type=str,
                                 help="Comma separated list like <var name 1>,<var name 2>. "
                                      "If omitted, then all common column names from both CSV files will be used.")
-    compare_parser.add_argument("--tol", type=float,
-                                help="Absolute tolerance up to which deviation in the comparison metric is accepted",
-                                default=1e-7)
+    compare_parser.add_argument("--tol", type=str,
+                                help="Absolute tolerance up to which deviation in the comparison metric is accepted. "
+                                     "If used with the funnel metric, this can be a pair '<xtol>,<ytol>', one for the allowed "
+                                     "tolerance in temporal direction, one for the allowed tolerance in value direction.",
+                                default="1e-7")
     compare_parser.add_argument("--fill-in-method", type=str,
                                 help="Defines the method used to fill in data when calling RegressionTest._unify_timestamps",
                                 choices=["ffill", "bfill", "interpolate"], default="ffill")

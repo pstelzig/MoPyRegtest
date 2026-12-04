@@ -4,7 +4,6 @@
 [![Unit tests](https://github.com/pstelzig/mopyregtest/actions/workflows/job-unit-tests.yml/badge.svg?branch=master)](https://github.com/pstelzig/MoPyRegtest/actions/workflows/job-unit-tests.yml)
 [![Examples](https://github.com/pstelzig/mopyregtest/actions/workflows/job-examples.yml/badge.svg?branch=master)](https://github.com/pstelzig/MoPyRegtest/actions/workflows/job-examples.yml)
 [![Example usage in other repo](https://github.com/pstelzig/mopyregtest/actions/workflows/job-example-for-other-repo.yml/badge.svg?branch=master)](https://github.com/pstelzig/MoPyRegtest/actions/workflows/job-example-for-other-repo.yml)
-[![Publish to PyPI](https://github.com/pstelzig/mopyregtest/actions/workflows/pythonpublish.yml/badge.svg)](https://pypi.org/project/MoPyRegtest/)
 
 A lightweight, CI-friendly regression testing framework for [Modelica](https://www.modelica.org/) models, 
 wrapped in Python's [`unittest`](https://docs.python.org/3/library/unittest.html) module. 
@@ -15,6 +14,7 @@ Uses [OpenModelica](https://www.openmodelica.org/) for model translation and sim
 - **Success-only testing** — verify that models compile, build, and simulate successfully (useful for unit test models with built-in assertions)
 - **Automatic test generation** — generate `unittest` test files for entire Modelica libraries via CLI or Python script
 - **CSV comparison** — compare two CSV result files directly from the command line
+- **Builtin error metrics or self-defined** -- Builtins: Pointwise time-trajectory distances, $\mathrm{L}^p$ like function space distances, and a funnel-type distance
 
 ## Prerequisites
 - [Python 3](https://www.python.org/) with [`numpy`](https://numpy.org/) and [`pandas`](https://pandas.pydata.org/)
@@ -45,10 +45,10 @@ Verify the CLI: `mopyregtest --help`
 import mopyregtest
 
 tester = mopyregtest.RegressionTest(
-    package_folder="~/.openmodelica/libraries/Modelica 4.0.0+maint.om",
+    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+maint.om",
     model_in_package="Modelica.Electrical.Analog.Examples.HeatingRectifier",
     result_folder="./results",
-    modelica_version="4.0.0")
+    modelica_version="4.1.0")
 
 tester.compare_result(reference_result="references/HeatingRectifier_res.csv", tol=1e-3)
 ```
@@ -57,7 +57,7 @@ tester.compare_result(reference_result="references/HeatingRectifier_res.csv", to
 
 ```python
 tester = mopyregtest.RegressionTest(
-    package_folder="~/.openmodelica/libraries/Modelica 4.0.0+maint.om",
+    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+maint.om",
     model_in_package="Modelica.Blocks.Examples.Filter",
     result_folder="./results")
 
@@ -68,11 +68,11 @@ tester.check_success()
 
 ```bash
 # Regression tests
-mopyregtest generate ./gen_tests MyTest ~/".openmodelica/libraries/Modelica 4.0.0+maint.om/" \
+mopyregtest generate ./gen_tests MyTest ~/".openmodelica/libraries/Modelica 4.1.0+maint.om/" \
     Modelica.Blocks.Sources.Sine,Modelica.Blocks.Sources.Step
 
 # Success-only tests
-mopyregtest generate --mode=success ./gen_tests MySimTest ~/".openmodelica/libraries/Modelica 4.0.0+maint.om/" \
+mopyregtest generate --mode=success ./gen_tests MySimTest ~/".openmodelica/libraries/Modelica 4.1.0+maint.om/" \
     Modelica.Blocks.Examples.Filter
 ```
 

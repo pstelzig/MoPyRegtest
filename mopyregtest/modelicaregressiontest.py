@@ -7,7 +7,6 @@ MIT License. See the project's LICENSE file.
 """
 
 import os
-import re
 import subprocess
 import platform
 import pathlib
@@ -44,7 +43,7 @@ class RegressionTest:
             RegressionTest will search the PATH variable for omc and will execute the tests if found.
         modelica_version : str
             Version of the Modelica standard library to be loaded before the test is executed.
-            Default is "default", other meaningful values can be "3.2.3" or "4.0.0".
+            Default is "default", other meaningful values can be "3.2.3" or "4.1.0".
         dependencies : None or List[str]
             Optional list of strings with names of packages that the package to be tested depends on.
             Each dependency must point to the .mo file that defines the dependency. E.g. if the
@@ -260,6 +259,12 @@ class RegressionTest:
         -------
         out : None
         """
+        if isinstance(tol, tuple) and metric != metrics.funnel:
+            raise ValueError("A tuple valued tol may only be used in conjunction with metrics.funnel. Use a nonnegative scalar value instead. ")
+
+        if unify_timestamps and metric == metrics.funnel:
+            raise ValueError("metrics.funnel shall not be used together with unify_timestamps since this makes the funnel trivial.")
+
         ref_data = pd.read_csv(filepath_or_buffer=reference_result, delimiter=',')
         sim_data = pd.read_csv(filepath_or_buffer=simulation_result, delimiter=',')
 
@@ -294,16 +299,36 @@ class RegressionTest:
                              f"reference {reference_result} and simulation result {simulation_result}")
 
         failed_cols = {}
+        if isinstance(tol, tuple):
+            xtol = tol[0]
+            ytol = tol[1]
+        else:
+            xtol = tol
+            ytol = tol
+
         for c in validated_cols:
             print("Comparing column \"{}\"".format(c))
-            delta = metric(ref_data[["time", c]].values, sim_data[["time", c]].values)
 
-            if type(delta) is np.ndarray:
-                if np.any(delta[:, 1] >= tol):
-                    delta_gt_tol = np.where(delta >= tol, delta, 0.0)
+            if metric != metrics.funnel:
+                delta = metric(ref_data[["time", c]].values, sim_data[["time", c]].values)
+            else:
+                if isinstance(tol, tuple) and len(tol) >= 2:
+                    delta = metrics.funnel(ref_data[["time", c]].values, sim_data[["time", c]].values, xtol=xtol, ytol=ytol, fill_in_method=fill_in_method)
+                else:
+                    delta = metrics.funnel(ref_data[["time", c]].values, sim_data[["time", c]].values, xtol=xtol, ytol=ytol, fill_in_method=fill_in_method)
+
+            if isinstance(delta, np.ndarray):
+                # For pointwise metrics we compare against deviations in y-direction >= ytol
+                if metric != metrics.funnel and np.any(delta[:, 1] >= ytol):
+                    delta_gt_tol = np.where(delta >= ytol, delta, 0.0)
+                    failed_cols[c] = pd.DataFrame(data=delta_gt_tol, columns=["time", "delta"])
+
+                # For metrics.funnel we check where we reach beyond 2e-5*ytol, i.e. 1e-5 times the funnel's y-width of 2*ytol. This is for numerical stability
+                if metric == metrics.funnel and np.any(delta[:, 1] > 2e-5*ytol):
+                    delta_gt_tol = np.where(delta > 2e-5*ytol, delta, 0.0)
                     failed_cols[c] = pd.DataFrame(data=delta_gt_tol, columns=["time", "delta"])
             else:
-                if np.abs(delta) >= tol:
+                if np.abs(delta) >= ytol:
                     failed_cols[c] = delta
 
         if failed_cols:
@@ -313,7 +338,7 @@ class RegressionTest:
 
             raise AssertionError(
                 f"Values of results {simulation_result} and {reference_result} are different in columns "
-                f"{list(failed_cols.keys())} by more than {tol}. ")
+                f"{list(failed_cols.keys())}. ")
 
         return
 
@@ -353,8 +378,10 @@ class RegressionTest:
         ----------
         reference_result : str
             Path to a reference .csv file containing the expected results of the model
-        tol : float
-            Absolute tolerance up to which deviation in the comparison metric is accepted
+        tol : float | tuple[float,float]
+            Absolute tolerance up to which deviation in the comparison metric is accepted. 
+            If metric.funnel is used, the tol might be a tuple of two floats, one for the allowed deviation in temporal
+            direction, one in value direction.
         validated_cols : list
             List of variable names (from the file header) in the reference .csv file that are used in the regression test
             Important: All entries of validated_cols must be present in both the reference result and the actual result.
@@ -403,6 +430,8 @@ class RegressionTest:
             If set to False, then the function passed in the argument "metric" will be evaluated for matching columns
             (from validated_cols) of reference and actual result. In this case the definition of the metric has to
             ensure that computations are meaningful, e.g. for non-matching dimensions or different timestamps.
+
+            Note: unify_timestamps must be False if used with metric=metrics.funnel. Otherwise an exception will be raised.
         fill_in_method : str
             Defines the method used to fill in data when calling RegressionTest._unify_timestamps and if results have
             different timestamps and cannot be compared pointwise.
@@ -645,7 +674,7 @@ class RegressionTest:
         # Determine if the delta in failed_cols between actual and reference is a (nonlocal) scalar or a timeseries
         is_scalar = True
         for v in failed_cols.values():
-            if type(v) is pd.DataFrame:
+            if isinstance(v, pd.DataFrame):
                 is_scalar = False
                 break
 

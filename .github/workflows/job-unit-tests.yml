@@ -13,9 +13,9 @@ jobs:
           pip install numpy pandas
       - name: Display Python version
         run: python3 -c "import sys; print(sys.version)"
-      - name: Install Modelica STL 4.0.0
+      - name: Install Modelica STL 4.1.0
         run: |
-          echo "installPackage(Modelica, \"4.0.0+maint.om\", exactMatch=true);" > installModelicaStl.mos && omc installModelicaStl.mos
+          echo "installPackage(Modelica, \"4.1.0+maint.om\", exactMatch=true);" > installModelicaStl.mos && omc installModelicaStl.mos
       - name: Run unit tests
         run: |
           pip3 install --user .

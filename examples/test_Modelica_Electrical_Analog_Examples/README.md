@@ -31,7 +31,7 @@ class TestElectricalAnalogExamples(unittest.TestCase):
             package_folder=package_folder,
             model_in_package="Modelica.Electrical.Analog.Examples.HeatingRectifier",
             result_folder=result_folder / "...",
-            modelica_version="4.0.0")
+            modelica_version="4.1.0")
         tester.compare_result(reference_result="references/..._res.csv", tol=1e-3)
 ```
 

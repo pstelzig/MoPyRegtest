@@ -13,7 +13,7 @@ class TestCli(unittest.TestCase):
         cmd_args = ["generate",
                     str(this_folder / "../examples/generate_tests/gen_tests1"),
                     "BlocksLpDist_from_cli_1",
-                    "~/.openmodelica/libraries/Modelica 4.0.0+maint.om/",
+                    "~/.openmodelica/libraries/Modelica 4.1.0+maint.om/",
                     "Modelica.Blocks.Sources.Sine,Modelica.Blocks.Sources.ExpSine,Modelica.Blocks.Sources.Step"]
 
         cli.parse_args(cmd_args)
@@ -29,7 +29,7 @@ class TestCli(unittest.TestCase):
                     "--tol=1.2e-5",
                     str(this_folder / "../examples/generate_tests/gen_tests2"),
                     "BlocksLpDist_from_cli_2",
-                    "~/.openmodelica/libraries/Modelica 4.0.0+maint.om/",
+                    "~/.openmodelica/libraries/Modelica 4.1.0+maint.om/",
                     "Modelica.Blocks.Sources.Sine,Modelica.Blocks.Sources.ExpSine,Modelica.Blocks.Sources.Step"]
 
         cli.parse_args(cmd_args)
@@ -47,7 +47,7 @@ class TestCli(unittest.TestCase):
                         this_folder / "../examples/test_user_defined_metrics/references/SineNoisy_res.csv"),
                     str(this_folder / "../examples/generate_tests/gen_tests3"),
                     "BlocksAbsDistPtwise_from_cli",
-                    "~/.openmodelica/libraries/Modelica 4.0.0+maint.om/",
+                    "~/.openmodelica/libraries/Modelica 4.1.0+maint.om/",
                     "Modelica.Blocks.Sources.Sine"]
 
         cli.parse_args(cmd_args)
