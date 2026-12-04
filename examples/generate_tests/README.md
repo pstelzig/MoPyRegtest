@@ -11,13 +11,13 @@ The `mopyregtest generate` command creates a test file and (in regression mode) 
 # Regression test (default) — compares simulation output against reference CSV
 mopyregtest generate --metric=Lp_dist --tol=1.25e-5 \
     ./gen_tests BlocksLpDist \
-    ~/".openmodelica/libraries/Modelica 4.1.0+main.om/" \
+    ~/".openmodelica/libraries/Modelica 4.1.0+maint.om/" \
     Modelica.Blocks.Sources.Sine,Modelica.Blocks.Sources.ExpSine,Modelica.Blocks.Sources.Step
 
 # Success-only test — just checks that the model simulates successfully
 mopyregtest generate --mode=success \
     ./gen_tests BlocksSimCheck \
-    ~/".openmodelica/libraries/Modelica 4.1.0+main.om/" \
+    ~/".openmodelica/libraries/Modelica 4.1.0+maint.om/" \
     Modelica.Blocks.Examples.Filter
 ```
 

@@ -45,7 +45,7 @@ Verify the CLI: `mopyregtest --help`
 import mopyregtest
 
 tester = mopyregtest.RegressionTest(
-    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+main.om",
+    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+maint.om",
     model_in_package="Modelica.Electrical.Analog.Examples.HeatingRectifier",
     result_folder="./results",
     modelica_version="4.1.0")
@@ -57,7 +57,7 @@ tester.compare_result(reference_result="references/HeatingRectifier_res.csv", to
 
 ```python
 tester = mopyregtest.RegressionTest(
-    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+main.om",
+    package_folder="~/.openmodelica/libraries/Modelica 4.1.0+maint.om",
     model_in_package="Modelica.Blocks.Examples.Filter",
     result_folder="./results")
 
@@ -68,11 +68,11 @@ tester.check_success()
 
 ```bash
 # Regression tests
-mopyregtest generate ./gen_tests MyTest ~/".openmodelica/libraries/Modelica 4.1.0+main.om/" \
+mopyregtest generate ./gen_tests MyTest ~/".openmodelica/libraries/Modelica 4.1.0+maint.om/" \
     Modelica.Blocks.Sources.Sine,Modelica.Blocks.Sources.Step
 
 # Success-only tests
-mopyregtest generate --mode=success ./gen_tests MySimTest ~/".openmodelica/libraries/Modelica 4.1.0+main.om/" \
+mopyregtest generate --mode=success ./gen_tests MySimTest ~/".openmodelica/libraries/Modelica 4.1.0+maint.om/" \
     Modelica.Blocks.Examples.Filter
 ```
 
