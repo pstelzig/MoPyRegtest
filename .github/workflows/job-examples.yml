@@ -63,3 +63,7 @@ jobs:
           python3 gentests_success_check.py
           cd gen_tests
           python3 test_blockssuccesscheck_from_script.py
+      - name: Run funnel metrics example
+        run: |
+          cd examples/test_metrics_at_events
+          python3 test_metrics_at_events.py
