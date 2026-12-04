@@ -14,6 +14,7 @@ Uses [OpenModelica](https://www.openmodelica.org/) for model translation and sim
 - **Success-only testing** — verify that models compile, build, and simulate successfully (useful for unit test models with built-in assertions)
 - **Automatic test generation** — generate `unittest` test files for entire Modelica libraries via CLI or Python script
 - **CSV comparison** — compare two CSV result files directly from the command line
+- **Builtin error metrics or self-defined** -- Builtins: Pointwise time-trajectory distances, $\mathrm{L}^p$ like function space distances, and a funnel-type distance
 
 ## Prerequisites
 - [Python 3](https://www.python.org/) with [`numpy`](https://numpy.org/) and [`pandas`](https://pandas.pydata.org/)
