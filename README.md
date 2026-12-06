@@ -86,6 +86,23 @@ mopyregtest compare --metric=Lp_dist --tol=0.015 --validated-cols=y reference.cs
 For detailed usage, metrics reference, and worked examples see the [documentation](doc/usage.md).  
 Runnable examples are in the [examples/](examples/) folder.
 
+## How to Cite
+
+```bibtex
+@inproceedings{stelzig2023mopyregtest,
+  title={MoPyRegtest: A Python package for continuous integration-friendly regression testing of Modelica libraries},
+  author={Stelzig, Philipp Emanuel},
+  booktitle={Proceedings of the 15th International Modelica Conference 2023, Aachen, October 9--11},
+  series={Link{\"o}ping Electronic Conference Proceedings},
+  editor={M{\"u}ller, Dirk and Monti, Antonello and Benigni, Andrea},
+  isbn={978-91-8075-505-4},
+  issn={1650-3686},  
+  pages={43--52},
+  year={2023},
+  doi={10.3384/ecp20443}
+}
+```
+
 ## License
 MIT — see [LICENSE](LICENSE).
 
